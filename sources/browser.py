@@ -195,10 +195,10 @@ def create_chrome_options(headless=False, stealth_mode=True, crx_path="./crx/nop
     
     return chrome_options
 
-def create_undetected_chromedriver(service, chrome_options) -> webdriver.Chrome:
+def create_undetected_chromedriver(chromedriver_path, chrome_options) -> webdriver.Chrome:
     """Create an undetected ChromeDriver instance with proper error handling."""
     try:
-        driver = uc.Chrome(service=service, options=chrome_options)
+        driver = uc.Chrome(driver_executable_path=chromedriver_path, version_main=134, options=chrome_options)
     except Exception as e:
         pretty_print(f"Failed to create Chrome driver: {str(e)}. Trying to bypass SSL...", color="failure")
         try:
@@ -209,7 +209,7 @@ def create_undetected_chromedriver(service, chrome_options) -> webdriver.Chrome:
                 stealth_mode=True,  # We're in stealth mode if we reach this point
                 crx_path="./crx/nopecha.crx"  # Default path
             )
-            driver = uc.Chrome(service=service, options=fresh_options)
+            driver = uc.Chrome(driver_executable_path=chromedriver_path, version_main=134, options=fresh_options)
         except Exception as e:
             pretty_print(f"Failed to create Chrome driver, fallback failed:\n{str(e)}.", color="failure")
             raise e
@@ -229,7 +229,7 @@ def create_driver(headless=False, stealth_mode=True, crx_path="./crx/nopecha.crx
     service = Service(chromedriver_path)
     
     if stealth_mode:
-        driver = create_undetected_chromedriver(service, chrome_options)
+        driver = create_undetected_chromedriver(chromedriver_path, chrome_options)
         user_agent = get_random_user_agent()
         stealth(driver,
             languages=["en-US", "en"],
